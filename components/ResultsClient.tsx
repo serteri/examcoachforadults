@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { readStoredDiagnostic, type DiagnosticAnswers } from "@/lib/diagnostic";
+import { compareExams } from "@/lib/decisionEngine";
 import { generatePersonalisedResults } from "@/lib/results";
+import { ExamComparison } from "@/components/ExamComparison";
 import { ExamReadinessReport } from "@/components/ExamReadinessReport";
 import { LockedReportPreview } from "@/components/LockedReportPreview";
 import { ReadinessDashboard } from "@/components/ReadinessDashboard";
@@ -32,6 +34,14 @@ export function ResultsClient() {
 
     return generatePersonalisedResults(diagnostic);
   }, [diagnostic]);
+
+  const examDecision = useMemo(() => {
+    if (!results || (results.exam !== "IELTS" && results.exam !== "PTE")) {
+      return null;
+    }
+
+    return compareExams(results.reportInput);
+  }, [results]);
 
   if (!hasLoaded) {
     return (
@@ -92,6 +102,12 @@ export function ResultsClient() {
           <span className="font-bold text-slate-950">Study time:</span> {diagnostic.dailyStudyTime}
         </div>
       </div>
+
+      {examDecision ? (
+        <div className="mt-10">
+          <ExamComparison decision={examDecision} />
+        </div>
+      ) : null}
 
       <div className="mt-10">
         <ReadinessDashboard results={results} />
